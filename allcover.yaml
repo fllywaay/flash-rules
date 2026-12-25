@@ -166,8 +166,6 @@ dns:
 
 
 rules:
-- RULE-SET,去广告,REJECT
-- GEOSITE,category-public-tracker,DIRECT
 - DOMAIN-SUFFIX,updater.maxon.net,⛔ 阻止联网
 - IP-CIDR,138.201.129.80/32,⛔ 阻止联网
 - IP-CIDR,138.201.129.48/32,⛔ 阻止联网
@@ -245,7 +243,6 @@ rules:
 - DOMAIN-SUFFIX,tonec.com,⛔ 阻止联网
 - DOMAIN-SUFFIX,registeridm.com,⛔ 阻止联网
 - DOMAIN-SUFFIX,internetdownloadmanager.com,⛔ 阻止联网
-- "RULE-SET,本地附加配置,\U0001F30D 国外媒体"
 - "GEOIP,LAN,\U0001F3AF 全球直连"
 - "DOMAIN-SUFFIX,acl4.ssr,\U0001F3AF 全球直连"
 - "DOMAIN-SUFFIX,ip6-localhost,\U0001F3AF 全球直连"
@@ -7968,31 +7965,6 @@ rules:
 - "IP-CIDR6,2a0b:b583::/48,\U0001F3AF 全球直连,no-resolve"
 - "GEOSITE,CN,\U0001F3AF 全球直连"
 - GEOIP,CN,DIRECT,no-resolve
-- PROCESS-NAME,aria2c,DIRECT
-- PROCESS-NAME,BitComet,DIRECT
-- PROCESS-NAME,fdm,DIRECT
-- PROCESS-NAME,NetTransport,DIRECT
-- PROCESS-NAME,qbittorrent,DIRECT
-- PROCESS-NAME,Thunder,DIRECT
-- PROCESS-NAME,transmission-daemon,DIRECT
-- PROCESS-NAME,transmission-qt,DIRECT
-- PROCESS-NAME,uTorrent,DIRECT
-- PROCESS-NAME,WebTorrent,DIRECT
-- PROCESS-NAME,Folx,DIRECT
-- PROCESS-NAME,Transmission,DIRECT
-- PROCESS-NAME,WebTorrent Helper,DIRECT
-- PROCESS-NAME,v2ray,DIRECT
-- PROCESS-NAME,ss-local,DIRECT
-- PROCESS-NAME,ssr-local,DIRECT
-- PROCESS-NAME,ss-redir,DIRECT
-- PROCESS-NAME,ssr-redir,DIRECT
-- PROCESS-NAME,ss-server,DIRECT
-- PROCESS-NAME,trojan-go,DIRECT
-- PROCESS-NAME,xray,DIRECT
-- PROCESS-NAME,hysteria,DIRECT
-- PROCESS-NAME,singbox,DIRECT
-- PROCESS-NAME,UUBooster,DIRECT
-- PROCESS-NAME,uugamebooster,DIRECT
 - "DST-PORT,80,\U0001F41F 漏网之鱼"
 - "DST-PORT,443,\U0001F41F 漏网之鱼"
 - MATCH,DIRECT
