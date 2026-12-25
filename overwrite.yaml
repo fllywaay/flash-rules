@@ -1,0 +1,212 @@
+# Flyway mihomo 覆写配置（由 flash.ini 转换，结构参考 qichiyuhub/rule overwrite.yaml）
+# 不含节点和订阅：在客户端里作为覆写使用，分组通过 include-all 自动收集节点
+
+mixed-port: 7890
+allow-lan: true
+bind-address: "*"
+mode: rule
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+log-level: info
+keep-alive-idle: 600
+keep-alive-interval: 15
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# 面板只监听本机；如需局域网访问，改成 0.0.0.0:9090 并设置 secret
+external-controller: 127.0.0.1:9090
+secret: ""
+external-ui: ui
+external-ui-url: "https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip"
+
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+
+tun:
+  enable: true
+  stack: mixed
+  dns-hijack: ["any:53", "tcp://any:53"]
+  auto-route: true
+  auto-redirect: true   # 仅 Linux 生效
+  auto-detect-interface: true
+
+dns:
+  enable: true
+  cache-algorithm: arc
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.0/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "*"
+    - "+.lan"
+    - "+.local"
+    - "+.market.xiaomi.com"
+  default-nameserver:
+    - 223.5.5.5
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+# 策略组（顺序和选项与 flash.ini 一致）
+proxy-groups:
+  - {name: "🚀 节点选择", type: select, proxies: ["🌟 首选", "⭐ 备选", "🪂 美国自动", "🪂 台湾自动", "🪂 日本自动", "🏡 优质节点", "♻️ 自动选择", "🎏 HY2", "🤖 AI专用", "🎥 流媒体", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT", "REJECT"]}
+  - {name: "🐟 漏网之鱼", type: select, proxies: ["🚀 节点选择", "DIRECT", "🎏 HY2", "🌟 首选", "⭐ 备选", "🎥 流媒体", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "REJECT"]}
+  - {name: "🐸 手动切换", type: select, include-all: true}
+  - {name: "⭐ 备选", type: url-test, include-all: true, filter: "(?i)^(?!.*(首选|glados)).*", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "💫 下载", type: url-test, include-all: true, filter: "下载|牛逼", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🌟 首选", type: url-test, include-all: true, filter: "(?i)(首选|glados)", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🎏 HY2", type: url-test, include-all: true, filter: "(hy2|HY2|hysteria2|hysteria)", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🎥 流媒体", type: select, include-all: true, filter: "(流媒体|Netflix|奈飞|解锁|NF|NETFLIX|Media)"}
+  - {name: "🤖 AI专用", type: select, include-all: true, filter: "(AI|ai|gpt|GPT)"}
+  - {name: "🏡 优质节点", type: url-test, include-all: true, filter: "^(?!.*(香港|HK|HongKong)).*(美国|US|日本|JP|IPLC|IEPL|核心|边缘|高级|标准|实验|商宽|家宽|游戏|game|购物|专线|高倍|budp|bgpt|udpn|2×|3×|4×|5×|6×|7×|8×|9×|10×|20×|30×|40×|50×|Kern|Edge|Pro|Std|Exp|Biz|Fam|Game|Buy|Zx|LB|CF|UDP|GPT|UDPN)", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "♻️ 自动选择", type: url-test, include-all: true, filter: "(?i)^(?!.*(?:香港|Hong ?Kong|(?<![a-z])(?:HK)(?![a-z])|剩余|流量|到期|过期)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "⛩️ 日区专用", type: select, proxies: ["🔯 日本故转", "🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🤖 AI-XJP", type: select, proxies: ["🔯 新加坡故转", "🤖 AI专用", "🇸🇬 新加坡手动", "🇺🇲 美国手动", "🏡 优质节点", "🚀 节点选择", "🔯 美国故转", "🔯 台湾故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🤖 AI-US", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🍀 Google", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "📢 谷歌FCM", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "📹 YouTube", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "👨🏿‍💻 GitHub", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "💧 Copilot", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🐬 OneDrive", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🪟 Microsoft", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🤖 AI专用", "🇺🇲 美国手动", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🎨 Adobe", type: select, proxies: ["REJECT", "DIRECT", "🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换"]}
+  - {name: "🕹️ nintendo", type: select, proxies: ["REJECT", "DIRECT", "🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换"]}
+  - {name: "⛔ 阻止联网", type: select, proxies: ["REJECT", "DIRECT", "🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换"]}
+  - {name: "🍎 Apple", type: select, proxies: ["🚀 节点选择", "🤖 AI专用", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "♻️ Speedtest", type: select, proxies: ["🚀 节点选择", "DIRECT", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换"]}
+  - {name: "🎵 TikTok", type: select, proxies: ["🚀 节点选择", "🔯 美国故转", "🏡 优质节点", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🎥 Netflix", type: select, proxies: ["🎥 流媒体", "🏡 优质节点", "🚀 节点选择", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换"]}
+  - {name: "📲 Telegram", type: select, proxies: ["🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🎮 游戏平台", type: select, proxies: ["🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "DIRECT"]}
+  - {name: "🌍 国外媒体", type: select, proxies: ["🚀 节点选择", "🏡 优质节点", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换"]}
+  - {name: "🗃️ 资源下载", type: select, proxies: ["DIRECT", "💫 下载", "🌟 首选", "⭐ 备选", "🚀 节点选择", "🔯 其它故转", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🐸 手动切换"]}
+  - {name: "🎞️ 国内媒体", type: select, proxies: ["DIRECT", "🚀 节点选择", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "REJECT"]}
+  - {name: "🎯 全球直连", type: select, proxies: ["DIRECT", "🚀 节点选择", "🔯 美国故转", "🔯 台湾故转", "🔯 新加坡故转", "🔯 日本故转", "🔯 韩国故转", "🔯 香港故转", "🔯 欧洲故转", "🔯 其它故转", "🐸 手动切换", "REJECT"]}
+  - {name: "🔯 美国故转", type: fallback, proxies: ["🇺🇲 美国手动", "🪂 美国自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🔯 台湾故转", type: fallback, proxies: ["🇹🇼 台湾手动", "🪂 台湾自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🔯 新加坡故转", type: fallback, proxies: ["🇸🇬 新加坡手动", "🪂 新加坡自动"], url: "http://www.gstatic.com/generate_204", interval: 300, timeout: 5000}
+  - {name: "🔯 日本故转", type: fallback, proxies: ["🇯🇵 日本手动", "🪂 日本自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🔯 韩国故转", type: fallback, proxies: ["🇰🇷 韩国手动", "🪂 韩国自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🔯 香港故转", type: fallback, proxies: ["🇭🇰 香港手动", "🪂 香港自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🔯 欧洲故转", type: fallback, proxies: ["🇪🇺 欧洲手动", "🪂 欧洲自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🔯 其它故转", type: fallback, proxies: ["🌐 其它手动", "🪂 其它自动"], url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000}
+  - {name: "🇹🇼 台湾手动", type: select, include-all: true, filter: "(?i)(?:台湾|台灣|Taiwan|(?<![a-z])(?:TW)(?![a-z]))"}
+  - {name: "🇯🇵 日本手动", type: select, include-all: true, filter: "(?i)(?:日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|(?<![a-z])(?:JP)(?![a-z]))"}
+  - {name: "🇸🇬 新加坡手动", type: select, include-all: true, filter: "(?i)(?:新加坡|狮城|(?<!吉隆)坡|Singapore|(?<![a-z])(?:SG)(?![a-z]))"}
+  - {name: "🇺🇲 美国手动", type: select, include-all: true, filter: "(?i)(?:美|加拿大|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|纽约|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|United States|(?<![a-z])(?:USA|US)(?![a-z]))"}
+  - {name: "🇰🇷 韩国手动", type: select, include-all: true, filter: "(?i)(?:韩|韓|首尔|Korea|Seoul|(?<![a-z])(?:KR|KOR)(?![a-z]))"}
+  - {name: "🇭🇰 香港手动", type: select, include-all: true, filter: "(?i)(?:香港|Hong ?Kong|(?<![a-z])(?:HK)(?![a-z]))"}
+  - {name: "🇪🇺 欧洲手动", type: select, include-all: true, filter: "(?i)(?:欧洲|Euro|Germany|法兰克福|英国|伦敦|法国|巴黎|荷兰|阿姆斯特丹|德国|意大利|西班牙|瑞典|俄罗斯)"}
+  - {name: "🌐 其它手动", type: select, include-all: true, filter: "(?i)^(?!.*(?:台湾|台灣|Taiwan|(?<![a-z])(?:TW)(?![a-z])|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|(?<![a-z])(?:JP)(?![a-z])|新加坡|狮城|(?<!吉隆)坡|Singapore|(?<![a-z])(?:SG)(?![a-z])|美|加拿大|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|纽约|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|United States|(?<![a-z])(?:USA|US)(?![a-z])|韩|韓|首尔|Korea|Seoul|(?<![a-z])(?:KR|KOR)(?![a-z])|香港|Hong ?Kong|(?<![a-z])(?:HK)(?![a-z])|欧洲|Euro|Germany|法兰克福|英国|伦敦|法国|巴黎|荷兰|阿姆斯特丹|德国|意大利|西班牙|瑞典|俄罗斯)).*$"}
+  - {name: "🪂 台湾自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:台湾|台灣|Taiwan|(?<![a-z])(?:TW)(?![a-z])))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d|深港)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🪂 日本自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|(?<![a-z])(?:JP)(?![a-z])))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d|深港)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🪂 美国自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:美|加拿大|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|纽约|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|United States|(?<![a-z])(?:USA|US)(?![a-z])))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d)).*$", url: "http://www.gstatic.com/generate_204", interval: 300, timeout: 5000, tolerance: 200}
+  - {name: "🪂 韩国自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:韩|韓|首尔|Korea|Seoul|(?<![a-z])(?:KR|KOR)(?![a-z])))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🪂 香港自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:香港|Hong ?Kong|(?<![a-z])(?:HK)(?![a-z])))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d|深港)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🪂 新加坡自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:新加坡|狮城|(?<!吉隆)坡|Singapore|(?<![a-z])(?:SG)(?![a-z])))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🪂 欧洲自动", type: url-test, include-all: true, filter: "(?i)^(?=.*(?:欧洲|Euro|Germany|法兰克福|英国|伦敦|法国|巴黎|荷兰|阿姆斯特丹|德国|意大利|西班牙|瑞典|俄罗斯))(?!.*(?:剩余|流量|到期|过期|家宽|游戏|0\\.5|[2-5]\\.0|倍|\\d\\s*[x×](?![a-z])|(?<![a-z])[x×]\\s*\\d)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+  - {name: "🪂 其它自动", type: url-test, include-all: true, filter: "(?i)^(?!.*(?:台湾|台灣|Taiwan|(?<![a-z])(?:TW)(?![a-z])|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|Japan|(?<![a-z])(?:JP)(?![a-z])|新加坡|狮城|(?<!吉隆)坡|Singapore|(?<![a-z])(?:SG)(?![a-z])|美|加拿大|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|纽约|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|United States|(?<![a-z])(?:USA|US)(?![a-z])|韩|韓|首尔|Korea|Seoul|(?<![a-z])(?:KR|KOR)(?![a-z])|香港|Hong ?Kong|(?<![a-z])(?:HK)(?![a-z])|欧洲|Euro|Germany|法兰克福|英国|伦敦|法国|巴黎|荷兰|阿姆斯特丹|德国|意大利|西班牙|瑞典|俄罗斯)).*$", url: "http://www.gstatic.com/generate_204", interval: 600, timeout: 5000, tolerance: 250}
+
+# 规则（从上到下匹配）
+rules:
+  # 拦截境外 QUIC（参考配置自带）。不需要就删掉下面两处 geolocation_not_cn
+  - AND,((RULE-SET,geolocation_not_cn),(DST-PORT,443),(NETWORK,UDP)),REJECT
+  - RULE-SET,my_block,⛔ 阻止联网
+  - GEOIP,LAN,🎯 全球直连,no-resolve
+  - RULE-SET,acl_localareanetwork,🎯 全球直连
+  - RULE-SET,my_proxy,🚀 节点选择
+  - RULE-SET,my_direct,🎯 全球直连
+  - RULE-SET,bm_chinamedia,🎞️ 国内媒体
+  - RULE-SET,my_ai_xjp,🤖 AI-XJP
+  - RULE-SET,my_ai_us,🤖 AI-US
+  - RULE-SET,bm_openai,🤖 AI-US
+  - RULE-SET,bm_github,👨🏿‍💻 GitHub
+  - RULE-SET,bm_googlefcm,📢 谷歌FCM
+  - RULE-SET,acl_youtube,📹 YouTube
+  - RULE-SET,bm_google,🍀 Google
+  - RULE-SET,acl_bing,💧 Copilot
+  - RULE-SET,bm_onedrive,🐬 OneDrive
+  - RULE-SET,acl_microsoft,🪟 Microsoft
+  - RULE-SET,acl_download,🗃️ 资源下载
+  - RULE-SET,my_download,🗃️ 资源下载
+  - RULE-SET,my_jp,⛩️ 日区专用
+  - RULE-SET,acl_apple,🍎 Apple
+  - RULE-SET,bm_telegram,📲 Telegram
+  - RULE-SET,bm_speedtest,♻️ Speedtest
+  - RULE-SET,acl_netflix,🎥 Netflix
+  - RULE-SET,bm_tiktok,🎵 TikTok
+  - RULE-SET,my_adobe,🎨 Adobe
+  - RULE-SET,my_nintendo,🕹️ nintendo
+  - RULE-SET,acl_epic,🎮 游戏平台
+  - RULE-SET,acl_origin,🎮 游戏平台
+  - RULE-SET,acl_sony,🎮 游戏平台
+  - RULE-SET,acl_steam,🎮 游戏平台
+  - RULE-SET,acl_proxymedia,🌍 国外媒体
+  - RULE-SET,acl_googlecn,🎯 全球直连
+  - RULE-SET,acl_steamcn,🎯 全球直连
+  - RULE-SET,acl_unban,🎯 全球直连
+  - RULE-SET,acl_proxygfwlist,🚀 节点选择
+  - RULE-SET,acl_chinadomain,🎯 全球直连
+  - RULE-SET,acl_chinacompanyip,🎯 全球直连
+  - RULE-SET,bm_china,🎯 全球直连
+  - GEOSITE,CN,🎯 全球直连
+  - GEOIP,CN,🎯 全球直连,no-resolve
+  - MATCH,🐟 漏网之鱼
+
+rule-anchor:
+  list: &list {type: http, interval: 86400, behavior: classical, format: text}
+
+rule-providers:
+  geolocation_not_cn: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/geolocation-!cn.mrs"}
+  my_block: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/block.list"}
+  acl_localareanetwork: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list"}
+  my_proxy: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/Proxy.list"}
+  my_direct: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/Direct.list"}
+  bm_chinamedia: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ChinaMedia/ChinaMedia.list"}
+  my_ai_xjp: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/AI-xjp.list"}
+  my_ai_us: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/AI-US.list"}
+  bm_openai: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/OpenAI/OpenAI.list"}
+  bm_github: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GitHub/GitHub.list"}
+  bm_googlefcm: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GoogleFCM/GoogleFCM.list"}
+  acl_youtube: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/YouTube.list"}
+  bm_google: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.list"}
+  acl_bing: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Bing.list"}
+  bm_onedrive: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OneDrive/OneDrive.list"}
+  acl_microsoft: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Microsoft.list"}
+  acl_download: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Download.list"}
+  my_download: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/Download.list"}
+  my_jp: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/JP.list"}
+  acl_apple: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Apple.list"}
+  bm_telegram: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.list"}
+  bm_speedtest: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Speedtest/Speedtest.list"}
+  acl_netflix: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Netflix.list"}
+  bm_tiktok: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.list"}
+  my_adobe: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/ADOBE.list"}
+  my_nintendo: {<<: *list, url: "https://raw.githubusercontent.com/fllywaay/flash-rules/refs/heads/main/nintendo.list"}
+  acl_epic: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Epic.list"}
+  acl_origin: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Origin.list"}
+  acl_sony: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Sony.list"}
+  acl_steam: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Steam.list"}
+  acl_proxymedia: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyMedia.list"}
+  acl_googlecn: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/GoogleCN.list"}
+  acl_steamcn: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/SteamCN.list"}
+  acl_unban: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list"}
+  acl_proxygfwlist: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list"}
+  acl_chinadomain: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list"}
+  acl_chinacompanyip: {<<: *list, url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list"}
+  bm_china: {<<: *list, url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/China/China.list"}
